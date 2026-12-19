@@ -1,0 +1,87 @@
+# UAS SESI 2 - JETSON EDGE CLUSTER
+# Khafi Akbar Velayathie
+# NIM 2505110022
+
+name: uas-edge-2505110022
+
+x-edge-common: &edge-common
+  build:
+    context: ./edge-ai
+    dockerfile: Dockerfile
+  image: uas-edge-ai:2505110022
+  user: "10001:10001"
+  restart: always
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  expose:
+    - "5000"
+  volumes:
+    - edge-data:/app/data
+  networks:
+    - edge-private
+
+services:
+
+  edge-ai-1:
+    <<: *edge-common
+    container_name: edge-ai-1
+    hostname: edge-ai-1
+    environment:
+      WORKER_ID: edge-ai-1
+      EDGE_TOKEN: ${EDGE_TOKEN:?EDGE_TOKEN is required}
+      DATA_DIR: /app/data
+      MAX_UPLOAD_MB: "10"
+
+  edge-ai-2:
+    <<: *edge-common
+    container_name: edge-ai-2
+    hostname: edge-ai-2
+    environment:
+      WORKER_ID: edge-ai-2
+      EDGE_TOKEN: ${EDGE_TOKEN:?EDGE_TOKEN is required}
+      DATA_DIR: /app/data
+      MAX_UPLOAD_MB: "10"
+
+  edge-nginx:
+    image: nginx:alpine
+    container_name: edge-nginx
+    hostname: edge-nginx
+    user: "101:101"
+    restart: always
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    depends_on:
+      - edge-ai-1
+      - edge-ai-2
+    ports:
+      - "100.119.96.83:80:8080"
+    volumes:
+      - ./edge-nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - edge-private
+      - edge-gateway
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  edge-private:
+    driver: bridge
+    internal: true
+  edge-gateway:
+    driver: bridge
+
+volumes:
+  edge-data:
+    name: uas-edge-data-2505110022
