@@ -1,0 +1,70 @@
+# ==================================================
+# UAS SESI 2 - EDGE AI FACE DETECTION
+# Khafi Akbar Velayathie - 2505110022
+# ==================================================
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SSH keys and credentials
+*.pem
+*.key
+*.ppk
+id_rsa
+id_ed25519
+uas_2505110022
+credentials/
+secrets/
+
+# SSL certificates
+*.crt
+*.csr
+*.pfx
+*.p12
+ssl/
+certs/
+
+# Nginx Basic Authentication
+.htpasswd
+htpasswd
+*.htpasswd
+
+# SQLite database and WAL
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*-wal
+*-shm
+data/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Logs
+*.log
+logs/
+
+# Uploaded images and runtime files
+uploads/
+temp/
+tmp/
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
